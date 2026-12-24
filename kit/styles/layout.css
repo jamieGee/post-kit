@@ -1,0 +1,73 @@
+/* Layout rules: the current look, built on the theme's variables. Loaded after base.css and reel.css.
+   Sizes and colours are in the brand's theme.css; change those first. */
+
+/* Slides */
+.headline { font-size: var(--statement-size); text-wrap: balance; }
+.title    { font-size: var(--title-size); font-weight: 800; line-height: 1.04; letter-spacing: -0.035em; text-wrap: balance; }
+.body-lg  { color: var(--support); text-wrap: pretty; }
+.chip-role, .phone-note { color: var(--support); }
+.footer .micro, .count, .disclaimer { color: var(--small); }
+.light .chip-role { color: rgba(var(--dark-rgb),0.8); }
+.light .body-lg, .light .li-note { color: rgba(var(--dark-rgb),0.92); }
+
+/* Covers: text sits low, so the photo owns the top half. */
+.canvas.cover-slide .content { top: auto; bottom: 236px; transform: none; }
+.canvas.cover-slide .headline { font-size: var(--cover-size); line-height: 0.98; letter-spacing: -0.045em; }
+.canvas.cover-slide.photo:not(.light) .scrim {
+  background: linear-gradient(180deg,
+    rgba(var(--dark-rgb),var(--photo-top)) 0%, rgba(var(--dark-rgb),0.60) 11%, rgba(var(--dark-rgb),0.08) 26%, rgba(var(--dark-rgb),0.08) 40%,
+    rgba(var(--dark-rgb),0.80) 62%, rgba(var(--dark-rgb),var(--photo-foot)) 100%);
+}
+
+/* `place: top` for photos where the subject is in the lower half. */
+.canvas.cover-slide.top .content { top: 210px; bottom: auto; }
+.canvas.cover-slide.top.photo:not(.light) .scrim {
+  background: linear-gradient(180deg,
+    rgba(var(--dark-rgb),0.90) 0%, rgba(var(--dark-rgb),0.74) 36%,
+    rgba(var(--dark-rgb),0.06) 58%, rgba(var(--dark-rgb),0.10) 76%, rgba(var(--dark-rgb),0.92) 100%);
+}
+
+/* Lists: type grows when there are fewer items, so slides never look empty. */
+.canvas.list-slide .content { top: 236px; }
+.canvas.list-slide .bullets { margin-top: 64px; }
+.bullets li { font-size: var(--item, 42px); font-weight: 600; line-height: 1.24; gap: 28px; text-wrap: pretty; }
+.bullets li + li { margin-top: 0; }
+.bullets li { padding: var(--gap, 30px) 0; border-top: 1px solid var(--border-strong); }
+.light .bullets li { border-color: rgba(var(--dark-rgb),0.2); }
+.n1, .n2, .n3 { --item: 54px; --gap: 44px; }
+.n4 { --item: 48px; --gap: 38px; }
+.n5 { --item: 42px; --gap: 32px; }
+.n6 { --item: 38px; --gap: 25px; }
+.li-note { margin-top: 10px; font-size: 32px; font-weight: 400; color: var(--support); }
+.tick, .cross, .dot, .num { flex: none; width: 46px; height: 46px; margin-top: 3px; }
+.tick svg, .cross svg { width: 22px; height: 22px; }
+.dot { border-radius: 999px; border: 3px solid var(--support); }
+.light .dot { border-color: rgba(var(--dark-rgb),0.5); }
+.num { color: var(--accent); font-weight: 800; }
+.light .num { color: var(--dark); }
+
+/* Comparison columns */
+.columns { display: flex; gap: 32px; }
+.stack > .columns { margin-top: 64px; }
+.stack > .columns + .body-lg { margin-top: 64px; color: var(--text); }
+.prog { flex: 1; border-top: 4px solid var(--accent); padding-top: 24px; }
+.prog-name { font-size: 25px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; min-height: 66px; }
+.prog-fact { font-size: 28px; line-height: 1.4; color: var(--support); }
+.prog-total { margin-top: 36px; font-size: 80px; font-weight: 800; letter-spacing: -0.045em; line-height: 1; color: var(--accent); }
+.prog-unit { font-size: 26px; color: var(--support); margin-top: 10px; }
+
+/* Reels. Text stays inside the right-hand 180px that Instagram's buttons cover. */
+.reel-text, .reel-cta { text-align: var(--reel-align); left: 72px; right: 180px; }
+.reel-line { font-size: var(--reel-main); line-height: 1.04; letter-spacing: -0.04em; }
+.reel-line.second { font-size: var(--reel-second); font-weight: 700; line-height: 1.14; letter-spacing: -0.025em; }
+.reel-series { font-size: 32px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--reel-label); text-shadow: 0 1px 10px rgba(0,0,0,0.7); }
+.reel-myth { font-size: 54px; font-weight: 700; line-height: 1.15; letter-spacing: -0.025em; color: var(--text);
+  text-decoration: line-through; text-decoration-thickness: var(--reel-strike); text-decoration-color: var(--accent);
+  text-shadow: 0 1px 10px rgba(0,0,0,0.7); margin-bottom: 14px; }
+.reel-cta { color: var(--text); }
+.reel-cta p { display: inline-block; color: inherit; }
+.reel-cta svg { display: inline-block; margin: 0 0 3px 12px; stroke-width: 3; vertical-align: baseline; }
+/* Darkens the top so the logo reads over signs and windows. */
+.canvas.reel.scrim::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 420px; z-index: 0;
+  background: linear-gradient(180deg, rgba(var(--dark-rgb),var(--photo-top)) 0%, rgba(var(--dark-rgb),0.60) 45%, rgba(var(--dark-rgb),0) 100%); }
+.canvas.reel.logo-only::before { display: none; }

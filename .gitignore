@@ -1,0 +1,13 @@
+# Draft renders are disposable; final/ is kept
+posts/**/preview/
+demo/*/preview/
+kit/templates/*/preview/
+kit/.cache/
+__pycache__/
+# Drop zone for Instagram exports, screenshots and raw clips
+inbox/*
+!inbox/README.md
+*.mov
+.idea
+.idea/
+tmp

@@ -1,0 +1,47 @@
+/* [not set yet] */
+/* The brand's theme: colours, font and sizes.
+   Loaded last, so it wins over the kit's CSS. Record why you changed something in brand/visual.md.
+   A new brand changes the values and keeps every variable name. */
+:root {
+  /* Font: defined in brand/assets/fonts.css */
+  --font: system-ui;
+
+  /* Accent and the dark base */
+  --accent:      #e07b39;
+  --accent-rgb:  224,123,57;
+  --accent-mid:  #c9652a;
+  --accent-dark: #8f4315;
+  --accent-dim:  rgba(224,123,57,0.14);
+  --dark:        #17110d;
+  --dark-rgb:    23,17,13;
+
+  /* Surfaces and borders */
+  --surface1:    #1f1712;
+  --surface2:    #281e17;
+  --border:      #33271e;
+  --border-strong: #4a392c;
+  --border-control: #3d2f24;
+
+  /* Text */
+  --text:        #fbf4e8;
+  --text-rgb:    251,244,232;
+  --text-muted:  #a3968a;
+  --text-faint:  #85786c;
+  --danger:      #d9534a;
+
+  /* Calibration */
+  /* Slides */
+  --cover-size:      108px; /* cover headline */
+  --title-size:       76px; /* headline on list / compare slides */
+  --statement-size:   92px;
+  --support:       #c4b8aa; /* sublines and notes */
+  --small:         #a3968a; /* handle, counter, disclaimer */
+  --photo-top:        0.78; /* darkening behind the logo, covers and reels (0-1) */
+  --photo-foot:       0.96; /* and behind the text at the bottom */
+  /* Reels */
+  --reel-align:       left; /* left | center */
+  --reel-main:        84px;
+  --reel-second:      58px;
+  --reel-label:    #d8ccbc; /* series name; a step back from the headline */
+  --reel-strike:       4px; /* myth strikethrough */
+}

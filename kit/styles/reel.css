@@ -1,0 +1,166 @@
+/* ─────────────────────────────────────────────────────────────
+   Reel kit — 9:16 overlay layer.
+
+   Loaded AFTER base.css, which supplies the tokens and fonts.
+   Canvas is 1080 x 1920 with a transparent ground: these export as
+   PNGs that sit OVER the video in the editor, they are not frames.
+
+   Safe area. Instagram's own chrome covers the edges of a reel, and
+   how much varies by device and app version, so these are deliberately
+   conservative. Anything inside them is safe everywhere.
+
+     top     220px   status bar, feed header
+     bottom  420px   caption, handle, audio ticker, CTA
+     right   180px   like / comment / share / more
+     left     72px   gutter only
+
+   "Bottom centre" text therefore sits with its BOTTOM EDGE at y=1500,
+   not at the bottom of the frame.
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  --reel-top:    220px;
+  --reel-bottom: 420px;
+  --reel-side:    72px;
+  --reel-right:  180px;
+}
+
+/* Review mode keeps a dark ground so white type is visible. Export mode
+   drops it, so the PNG is transparent. kit.js sets .export from the hash.
+   base.css paints BOTH html and body, so both have to be cleared or the
+   screenshot comes back opaque no matter what Chrome is told. */
+html              { background: transparent; }
+body:not(.export) { background: #101010; min-height: 100vh; }
+body.export       { background: transparent; }
+
+.canvas.reel {
+  width: 1080px;
+  height: 1920px;
+  background: transparent;
+}
+
+/* ── LOGO ────────────────────────────────────────────────────────
+   Icon mark, top left. 88px tall; the asset is 936x808 so it lands
+   about 102px wide. Sits above the text safe area because the top
+   left of a reel is clear on every surface. */
+.reel-logo {
+  position: absolute;
+  left: var(--reel-side);
+  top: 120px;
+  height: 88px;
+  width: auto;
+  display: block;
+}
+
+/* ── SCRIM ───────────────────────────────────────────────────────
+   Optional. Video is unpredictable; this guarantees the type reads
+   without having to grade the clip. Add `scrim` to the canvas. */
+.canvas.reel.scrim::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 1040px;
+  background: linear-gradient(180deg,
+    rgba(var(--dark-rgb),0)    0%,
+    rgba(var(--dark-rgb),0.30) 42%,
+    rgba(var(--dark-rgb),0.62) 72%,
+    rgba(var(--dark-rgb),0.82) 100%);
+  z-index: 0;
+}
+.canvas.reel > * { position: relative; z-index: 1; }
+.canvas.reel > .reel-logo,
+.canvas.reel > .reel-text,
+.canvas.reel > .reel-guide,
+.canvas.reel > .reel-cta { position: absolute; }
+
+/* ── OVERLAY TEXT ────────────────────────────────────────────────
+   Bottom centre, clear of the caption chrome. Two beats: white first,
+   accent second. Render one PNG per beat so they can be timed to the
+   clip rather than appearing together. */
+.reel-text {
+  left: var(--reel-side);
+  right: var(--reel-side);
+  bottom: var(--reel-bottom);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.reel-line {
+  font-size: 72px;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  text-wrap: balance;
+  text-shadow: 0 2px 28px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.45);
+}
+.reel-line.accent { color: var(--accent); }
+.reel-line.sm   { font-size: 60px; }   /* for a line past ~26 characters */
+.reel-line.hide { visibility: hidden; } /* holds the layout on beat 1 */
+
+/* ── CAPTION CTA ─────────────────────────────────────────────────
+   Points at the caption, so it has to sit above where the caption
+   actually renders. Anchored at bottom 312 (y1564-1608): about 100px
+   into the bottom band, clear of the handle and audio ticker.
+
+   Uppercase + wide tracking is the kit's signature for small type, and
+   muted white keeps it subordinate to the accent beat above it. */
+.reel-cta {
+  left: var(--reel-side);
+  right: var(--reel-side);
+  bottom: 312px;
+  text-align: center;
+  color: rgba(var(--text-rgb),0.72);
+  text-shadow: 0 2px 18px rgba(0,0,0,0.65), 0 1px 3px rgba(0,0,0,0.5);
+}
+.reel-cta p {
+  font-size: 26px; font-weight: 700;
+  letter-spacing: 0.18em; text-transform: uppercase;
+}
+.reel-cta svg {
+  width: 26px; height: 14px; display: block;
+  margin: 10px auto 0; stroke: currentColor;
+  stroke-width: 2.4; fill: none;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* ── PROOF ───────────────────────────────────────────────────────
+   A mid-grey ground, roughly the worst case a video gives you. Export
+   this one WITHOUT the transparent flag to check the type still reads.
+   Never goes near the editor. */
+.canvas.reel.proof { background: #767676; }
+
+/* ── SAFE AREA GUIDE ─────────────────────────────────────────────
+   Export once, drop it on a locked track in the editor, delete before
+   publishing. Never ships. */
+.reel-guide { position: absolute; inset: 0; }
+.reel-guide i {
+  position: absolute;
+  background: rgba(224,101,82,0.26);
+  display: block;
+}
+.reel-guide .t { left: 0; right: 0; top: 0; height: var(--reel-top); }
+.reel-guide .b { left: 0; right: 0; bottom: 0; height: var(--reel-bottom); }
+.reel-guide .r { right: 0; top: 0; bottom: 0; width: var(--reel-right); }
+.reel-guide .l { left: 0; top: 0; bottom: 0; width: var(--reel-side); }
+.reel-guide span {
+  position: absolute;
+  left: 50%; transform: translateX(-50%);
+  font-size: 24px; font-weight: 700;
+  letter-spacing: 0.16em; text-transform: uppercase;
+  color: rgba(255,255,255,0.75);
+}
+.reel-guide .lbl-t { top: 92px; }
+.reel-guide .lbl-b { bottom: 192px; }
+
+/* Side bands are too narrow for horizontal text, so these run vertically,
+   centred in their own band. Left reads bottom-to-top, right top-to-bottom. */
+.reel-guide .lbl-l,
+.reel-guide .lbl-r {
+  top: 50%;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+.reel-guide .lbl-l { left: 36px;  transform: translate(-50%, -50%) rotate(180deg); }
+.reel-guide .lbl-r { left: auto; right: 90px; transform: translate(50%, -50%); }
