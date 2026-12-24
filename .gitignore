@@ -11,3 +11,6 @@ inbox/*
 .idea
 .idea/
 tmp
+# The owner's original files for /setup
+setup/files/*
+!setup/files/README.md

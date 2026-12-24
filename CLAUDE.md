@@ -17,6 +17,7 @@ own rules to the ones below. `CONTEXT.md` says which files to read for which job
   a `[gap: what's needed]` in the draft. The build refuses to approve a post with gaps.
 - `brand/legacy/`, if there is one, is a frozen copy of old material. Use it as evidence, never as rules,
   and don't edit it.
+- `setup/` is only for `/setup`. For posts, `brand/` is the source.
 - `demo/` is a made-up brand for people browsing the repo. Never read it, copy from it or point to it when
   working on a post or a brand. New posts start from `kit/templates/`.
 - Text lives in `post.md`. The HTML is generated, so never edit it by hand.

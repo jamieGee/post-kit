@@ -7,10 +7,12 @@
   python3 kit/brand.py logo my-logo.png                         white version of a logo with a see-through background
   python3 kit/brand.py logo --text AB                           or initials, if there's no logo
   python3 kit/brand.py wordmark "Brand Name"                    the name in the brand font
+  python3 kit/brand.py wordmark --file name.svg                 or your own artwork, made one colour
+  python3 kit/brand.py colours logo.png                         the main colours in an image
 
 Files go where brand.md says. Set the names there first, and the font before the logo.
 """
-import argparse, base64, html, re, shutil, sys, tempfile
+import argparse, base64, html, json, re, shutil, sys, tempfile
 from pathlib import Path
 import build
 from build import BRAND, BRAND_DIR, PostError
@@ -141,6 +143,73 @@ def logo(src, initials):
     print(f"wrote {BRAND['logo']}\n  open it: a solid white square means the original has no see-through background")
 
 
+COLOURS = """<!DOCTYPE html><img id="i" src="{src}"><pre id="o"></pre><script>onload=()=>{{
+let i=document.getElementById("i"),c=document.createElement("canvas"),k=200/Math.max(i.naturalWidth||200,i.naturalHeight||200),n={{}},all=0;
+c.width=Math.max(1,(i.naturalWidth||200)*k);c.height=Math.max(1,(i.naturalHeight||200)*k);let x=c.getContext("2d");x.drawImage(i,0,0,c.width,c.height);
+let p=x.getImageData(0,0,c.width,c.height).data;for(let j=0;j<p.length;j+=4){{if(p[j+3]<200)continue;all++;
+let q=[p[j]>>4,p[j+1]>>4,p[j+2]>>4].join(),e="#"+[p[j],p[j+1],p[j+2]].map(v=>v.toString(16).padStart(2,"0")).join("");
+n[q]=n[q]||{{t:0,h:{{}}}};n[q].t++;n[q].h[e]=(n[q].h[e]||0)+1}}
+document.getElementById("o").textContent="@@"+JSON.stringify(Object.values(n).sort((a,b)=>b.t-a.t).slice(0,8).map(g=>[Object.entries(g.h).sort((a,b)=>b[1]-a[1])[0][0],Math.round(100*g.t/all)]))+"@@"}}</script>"""
+MIME = {".png": "png", ".jpg": "jpeg", ".jpeg": "jpeg", ".webp": "webp", ".gif": "gif", ".svg": "svg+xml"}
+
+
+def colours(src):
+    """Main colours of an image, most common first, ignoring see-through areas."""
+    if not src.is_file():
+        raise PostError(f"file not found: {src}")
+    if src.suffix.lower() not in MIME:
+        raise PostError(f"can't read {src.suffix} files. Use: {', '.join(MIME)}")
+    build.KIT.joinpath(".cache").mkdir(exist_ok=True)
+    tmp = Path(tempfile.mkdtemp(dir=build.KIT / ".cache"))
+    try:
+        page = tmp / "colours.html"
+        data = base64.b64encode(src.read_bytes()).decode()
+        page.write_text(COLOURS.format(src=f"data:image/{MIME[src.suffix.lower()]};base64,{data}"), encoding="utf-8")
+        r = build.chrome(tmp / "profile", "--dump-dom", "file:///" + build.quote(build.winpath(page).replace("\\", "/").lstrip("/"), safe="/:"))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    m = re.search(r"@@(\[.*?\])@@", r.stdout)
+    found = json.loads(m[1]) if m else []
+    if not found:
+        raise PostError(f"no colours found in {src.name}")
+    for c, share in found:
+        print(f"  {c}  {share}%")
+
+
+def own_wordmark(src):
+    """The owner's artwork, stripped to one colour that the kit can set."""
+    if not src.is_file():
+        raise PostError(f"file not found: {src}")
+    svg = src.read_text(encoding="utf-8", errors="replace") if src.suffix.lower() == ".svg" else ""
+    m = re.search(r"<svg\b[^>]*>.*</svg>", svg, re.S)
+    if not m:
+        raise PostError("the wordmark has to be an SVG. For another format, use the name in the brand font instead")
+    svg = m[0]
+    if re.search(r"<script|<image|<foreignObject|\son\w+=", svg, re.I):
+        raise PostError("this SVG holds a picture or a script, not just shapes, so it can't be recoloured")
+    head = re.match(r"<svg\b[^>]*>", svg)[0]
+    size = [re.search(rf'\s{k}="([\d.]+)(?:px)?"', head) for k in ("width", "height")]
+    new = re.sub(r'\s(?:width|height|fill|class)="[^"]*"', "", head)
+    if "viewBox" not in head:
+        if not all(size):
+            raise PostError("this SVG has no viewBox or size")
+        new = new[:-1] + f' viewBox="0 0 {size[0][1]} {size[1][1]}">'
+    body = svg[len(head):]
+    body = re.sub(r'\b(fill|stroke)="(?!none)[^"]*"', r'\1="currentColor"', body)
+    body = re.sub(r"\b(fill|stroke):\s*(?!none)[^;}\"]+", r"\1:currentColor", body)
+    BRAND["wordmark"].write_text(new[:-1] + ' fill="currentColor">' + body + "\n", encoding="utf-8")
+    print(f"wrote {BRAND['wordmark']}\n  look at it on a slide: every shape is now one colour")
+
+
+def unanswered():
+    """Questions in setup/answers.md with nothing written under them."""
+    f = BRAND_DIR.parent / "setup/answers.md"
+    if not f.is_file():
+        return []
+    parts = re.split(r"^### (.+)$", re.sub(r"<!--.*?-->", "", f.read_text(encoding="utf-8"), flags=re.S), flags=re.M)
+    return [parts[i].strip() for i in range(1, len(parts), 2) if not re.sub(r"^## .*", "", parts[i + 1], flags=re.M).strip()]
+
+
 def wordmark(name):
     size = min(26, round(232 / (0.6 * max(len(name), 1)), 1))
     family = theme_vars().get("font", "sans-serif").replace('"', "'")
@@ -191,6 +260,9 @@ def check():
         n = f.read_text(encoding="utf-8").count(BLANK) if f.suffix in (".md", ".css") else 0
         if n:
             blank.append(f"brand/{f.name}: {n} blank" + ("s" if n > 1 else ""))
+    left = unanswered()
+    if left:
+        info.append(f"setup/answers.md: {len(left)} questions with no answer yet")
     return bad, blank, info
 
 
@@ -208,7 +280,10 @@ def main():
     p.add_argument("file", type=Path, nargs="?")
     p.add_argument("--text")
     p = sub.add_parser("wordmark")
-    p.add_argument("name")
+    p.add_argument("name", nargs="?")
+    p.add_argument("--file", type=Path)
+    p = sub.add_parser("colours")
+    p.add_argument("file", type=Path)
     a = ap.parse_args()
     if a.cmd == "theme":
         theme(a.accent, a.dark, a.text)
@@ -219,7 +294,11 @@ def main():
             raise PostError("give a logo file or --text, not both")
         logo(a.file, a.text)
     elif a.cmd == "wordmark":
-        wordmark(a.name)
+        if bool(a.name) == bool(a.file):
+            raise PostError("give a name or --file, not both")
+        own_wordmark(a.file) if a.file else wordmark(a.name)
+    elif a.cmd == "colours":
+        colours(a.file)
     else:
         bad, blank, info = check()
         for title, rows in (("To fix", bad), ("Still blank", blank), ("Good to know", info)):

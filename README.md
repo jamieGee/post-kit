@@ -56,6 +56,7 @@ Or just tell Claude what you want changed.
 |---|---|---|
 | `brand/` | Who the brand is: settings, tone, facts, theme, logos, fonts, colour grades | Yes |
 | `posts/` | One folder per post | Yes |
+| `setup/` | Your answers, and a place for your original files, for `/setup`. **Files aren't tracked by git** | Yes |
 | `stages/` | Instructions for each step: brief, draft, design, publish | No |
 | `kit/` | Build script, layouts, post structures, colour-grade tool, and blank `templates/` | No |
 | `demo/` | The made-up brand shown above, to look at. The tool never uses it, so delete it if you like | - |
@@ -66,11 +67,16 @@ needs. `CLAUDE.md` has the rules and `CONTEXT.md` points Claude to the right sta
 
 ## Make it yours
 
-1. Copy this repo and **keep your copy private**: `brand/` will hold personal facts, and `posts/` your drafts.
-2. Open Claude Code in it and type `/setup`. It asks about your brand a few questions at a time, helps you pick a
-   tone and a look, and fills in `brand/`. Have your logo and anything you've already written to hand if you can;
-   it works without them.
-3. You can stop whenever you like. Run `/setup` again and it carries on from what's missing.
+1. Copy this repo and **keep your copy private**: `brand/` and `setup/` will hold personal facts, and `posts/` your drafts.
+2. **Gather what you have.** Put your logo, colours, fonts, photos, a few video frames and things you've written in
+   `setup/files/`. If they're already in a folder somewhere, you can just tell Claude where. No files is fine too.
+3. **Answer the questions**, whichever way suits you:
+   - **In a file:** fill in [`setup/answers.md`](setup/answers.md) in any editor, as roughly as you like.
+   - **In the chat:** skip this step, and Claude asks you a few at a time and saves your answers to that file.
+4. **Open Claude Code in the folder and type `/setup`.** It reads your files and answers, asks about anything
+   missing, helps you pick a tone and a look, and fills in `brand/`.
+
+You can stop whenever you like. To change something later, edit `setup/answers.md` and run `/setup` again.
 
 To do it by hand, edit the files in `brand/` (`brand.md` first, keeping every setting name) and run
 `python3 kit/brand.py check` until it's happy. The other commands are in [`kit/README.md`](kit/README.md).

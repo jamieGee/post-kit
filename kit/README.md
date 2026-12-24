@@ -89,7 +89,8 @@ setting pulls greens towards the theme's `--accent` hue. The files work in most 
 ## Setting up a brand
 `/setup` in Claude Code interviews the owner and fills in `brand/`. It uses `brand.py`, which also works by hand:
 `theme` works out every colour from three, `font` embeds font files, `logo` makes the white corner logo from an
-image or initials, `wordmark` sets the name in the brand font, and `check` lists what's missing, hard to read or
+image or initials, `wordmark` sets the name in the brand font or
+adapts your own SVG, `colours` lists the main colours in an image, and `check` lists what's missing, hard to read or
 still blank.
 
 ## Templates

@@ -7,26 +7,26 @@
   --font: system-ui;
 
   /* Accent and the dark base */
-  --accent:      #e07b39;
-  --accent-rgb:  224,123,57;
-  --accent-mid:  #c9652a;
-  --accent-dark: #8f4315;
-  --accent-dim:  rgba(224,123,57,0.14);
-  --dark:        #17110d;
-  --dark-rgb:    23,17,13;
+  --accent:      #c3c8ce;
+  --accent-rgb:  195,200,206;
+  --accent-mid:  #a6aaaf;
+  --accent-dark: #75787c;
+  --accent-dim:  rgba(195,200,206,0.14);
+  --dark:        #16181a;
+  --dark-rgb:    22,24,26;
 
   /* Surfaces and borders */
-  --surface1:    #1f1712;
-  --surface2:    #281e17;
-  --border:      #33271e;
-  --border-strong: #4a392c;
-  --border-control: #3d2f24;
+  --surface1:    #1f2123;
+  --surface2:    #282a2b;
+  --border:      #333536;
+  --border-strong: #4c4d4e;
+  --border-control: #3e4041;
 
   /* Text */
-  --text:        #fbf4e8;
-  --text-rgb:    251,244,232;
-  --text-muted:  #a3968a;
-  --text-faint:  #85786c;
+  --text:        #f5f5f4;
+  --text-rgb:    245,245,244;
+  --text-muted:  #a0a1a1;
+  --text-faint:  #868687;
   --danger:      #d9534a;
 
   /* Calibration */
@@ -34,14 +34,14 @@
   --cover-size:      108px; /* cover headline */
   --title-size:       76px; /* headline on list / compare slides */
   --statement-size:   92px;
-  --support:       #c4b8aa; /* sublines and notes */
-  --small:         #a3968a; /* handle, counter, disclaimer */
+  --support:       #c4c4c4; /* sublines and notes */
+  --small:         #a0a1a1; /* handle, counter, disclaimer */
   --photo-top:        0.78; /* darkening behind the logo, covers and reels (0-1) */
   --photo-foot:       0.96; /* and behind the text at the bottom */
   /* Reels */
   --reel-align:       left; /* left | center */
   --reel-main:        84px;
   --reel-second:      58px;
-  --reel-label:    #d8ccbc; /* series name; a step back from the headline */
+  --reel-label:    #d6d6d5; /* series name; a step back from the headline */
   --reel-strike:       4px; /* myth strikethrough */
 }
